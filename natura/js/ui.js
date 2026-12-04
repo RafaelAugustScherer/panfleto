@@ -106,6 +106,7 @@
     ajustar: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>`,
     desfazer: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>`,
     corte: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2"><rect x="5" y="4" width="14" height="16" rx="0.5"/></svg>`,
+    lixeira: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>`,
     refazer: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>`,
   };
 
@@ -209,9 +210,10 @@
     const [erro, setErro] = useState('');
     const [baixou, setBaixou] = useState(false);
     const [ver, setVer] = useState(null); // passo aberto à mão (voltar a um passo concluído)
+    const listar = () => NF.arquivos.listarPanfletos().then(setLista).catch((e) => setErro(e.message));
     useEffect(() => {
       setLista(null);
-      if (situacao === 'ok') NF.arquivos.listarPanfletos().then(setLista).catch((e) => setErro(e.message));
+      if (situacao === 'ok') listar();
     }, [situacao]);
 
     const pronta = async () => { await prepararPasta({ perguntarFontes: false }); setVer(null); setSituacao('ok'); };
@@ -232,6 +234,7 @@
         setTimeout(() => NF.cena.ajustarATela(), 30);
       } catch (e) { setErro(`Não foi possível abrir: ${e.message}`); }
     };
+    const pedirExclusao = (panfleto) => E.ui({ dialogo: { tipo: 'excluir-panfleto', panfleto, aoExcluir: listar } });
     const cartao = (conteudo, classe = '') => html`<div class="welcome"><div class=${`card ${classe}`}><h1>Editor de Panfletos Natura</h1>${conteudo}${erro && html`<p class="err-text">${erro}</p>`}</div></div>`;
 
     if (!NF.arquivos.suportado) {
@@ -246,8 +249,10 @@
     if (temPanfleto && fontesOk) {
       return cartao(html`<p>Pasta de trabalho: <b>${NF.arquivos.nomeRaiz()}</b> · <a href="#" onClick=${(e) => { e.preventDefault(); escolher(); }} style="color:var(--accent)">trocar</a></p>
         <div class="btns"><button class="btn primary" onClick=${acoes.novo}>Novo panfleto</button></div>
-        <div class="projects">${lista.map((p) => html`<div class="proj" onClick=${() => abrir(p.slug)} role="button" tabindex="0" onKeyDown=${(e) => e.key === 'Enter' && abrir(p.slug)}>
-          <span><b>${p.nome}</b><br/><small>panfletos/${p.slug}</small></span><small>${new Date(p.modificado).toLocaleString('pt-BR')}</small></div>`)}</div>`);
+        <div class="projects">${lista.map((p) => html`<div class="proj">
+          <button class="proj-abrir" onClick=${() => abrir(p.slug)}>
+            <span><b>${p.nome}</b><br/><small>panfletos/${p.slug}</small></span><small>${new Date(p.modificado).toLocaleString('pt-BR')}</small></button>
+          <button class="tool excluir" title="Excluir panfleto" aria-label=${`Excluir ${p.nome}`} onClick=${() => pedirExclusao(p)}>${I.lixeira}</button></div>`)}</div>`);
     }
 
     const feito = { pasta: pastaOk, baixar: fontesOk || baixou, instalar: fontesOk, panfleto: temPanfleto };

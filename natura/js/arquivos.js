@@ -110,6 +110,11 @@ NF.arquivos = (() => {
     return JSON.parse(await f.text());
   }
 
+  async function excluirPanfleto(slug) {
+    const pasta = await dir(raiz, 'panfletos', false);
+    await pasta.removeEntry(slug, { recursive: true });
+  }
+
   const salvarProjeto = (obj) => gravar(projeto, 'projeto.json', JSON.stringify(obj, null, 2));
   const gravarNoProjeto = (caminho, blob) => gravar(projeto, caminho, blob);
   const lerDoProjeto = (caminho) => ler(projeto, caminho);
@@ -143,7 +148,7 @@ NF.arquivos = (() => {
 
   return {
     suportado, escolherPasta, restaurarPasta, pedirPermissao, nomeRaiz,
-    listarPanfletos, criarPanfleto, abrirPanfleto, salvarProjeto, gravarNoProjeto, lerDoProjeto, existeNoProjeto,
+    listarPanfletos, criarPanfleto, abrirPanfleto, excluirPanfleto, salvarProjeto, gravarNoProjeto, lerDoProjeto, existeNoProjeto,
     lerArtesUsuario, gravarArtesUsuario, gravarNaBiblioteca, lerDaBiblioteca, lerFontes, gravarFonte, lerTipografia, gravarTipografia,
     temProjeto: () => !!projeto,
   };

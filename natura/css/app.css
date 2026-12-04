@@ -108,6 +108,8 @@ a.btn { color: var(--fg); text-decoration: none; display: inline-block; }
 a.btn.verde, .btn.verde { background: var(--ok); border-color: var(--ok); color: var(--accent-ink); font-weight: 600; }
 .btn.verde:hover:not(:disabled) { background: var(--ok-hover); border-color: var(--ok-hover); }
 .btn.danger { color: #ffb4ae; }
+.btn.primary.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.primary.danger:hover:not(:disabled) { background: #f0645c; border-color: #f0645c; }
 .btn.small { padding: 2px 7px; font-size: 11px; }
 .btn.icon { padding: 3px 6px; }
 .btns { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -207,9 +209,11 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 11.5px; }
 .welcome h1 { font-size: 20px; margin: 0 0 6px; }
 .welcome p { color: var(--fg-dim); margin: 0 0 16px; font-size: 13px; }
 .welcome .projects { margin: 14px 0; display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow: auto; }
-.welcome .proj { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); cursor: default; }
+.welcome .proj { display: flex; align-items: center; gap: 6px; padding: 8px 6px 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); cursor: default; }
 .welcome .proj:hover { border-color: var(--accent); }
 .welcome .proj small { color: var(--fg-faint); }
+.welcome .proj-abrir { flex: 1; display: flex; justify-content: space-between; align-items: center; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: default; }
+.welcome .proj .excluir:hover { color: var(--danger); }
 /* Configuração guiada */
 .welcome .ok-text { color: var(--ok); }
 .welcome .err-text { color: var(--danger); }

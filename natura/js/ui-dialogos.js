@@ -700,6 +700,28 @@ NF.ui = NF.ui || {};
     <//>`;
   }
 
+  // ---------- Excluir panfleto ----------
+  function DialogoExcluirPanfleto({ panfleto, aoExcluir, onFechar }) {
+    const [ocupado, setOcupado] = useState(false);
+    const [erro, setErro] = useState('');
+    const excluir = async () => {
+      setOcupado(true); setErro('');
+      try {
+        await NF.arquivos.excluirPanfleto(panfleto.slug);
+        onFechar();
+        aoExcluir();
+        E.aviso(`Panfleto "${panfleto.nome}" excluído.`);
+      } catch (e) { setErro(`Não foi possível excluir: ${e.message}`); setOcupado(false); }
+    };
+    return html`<${Modal} titulo="Excluir panfleto" estreito onFechar=${onFechar} rodape=${html`
+      ${erro && html`<span class="err-text">${erro}</span>`}
+      <button class="btn" onClick=${onFechar}>Cancelar</button>
+      <button class="btn primary danger" disabled=${ocupado} onClick=${excluir}>Excluir</button>`}>
+      <p style="margin-top:0">Excluir o panfleto <b>${panfleto.nome}</b>?</p>
+      <p class="hint">A pasta <b>panfletos/${panfleto.slug}</b> será apagada com tudo o que está nela (imagens e PNGs exportados). Não dá para desfazer.</p>
+    <//>`;
+  }
+
   NF.ui.Dialogos = function Dialogos() {
     const d = E.s.ui.dialogo;
     if (!d) return null;
@@ -710,6 +732,7 @@ NF.ui = NF.ui || {};
     if (d.tipo === 'arte') return html`<${DialogoArte} onFechar=${fechar} />`;
     if (d.tipo === 'salvar-arte') return html`<${DialogoSalvarArte} onFechar=${fechar} />`;
     if (d.tipo === 'fontes') return html`<${DialogoFontes} onFechar=${fechar} />`;
+    if (d.tipo === 'excluir-panfleto') return html`<${DialogoExcluirPanfleto} panfleto=${d.panfleto} aoExcluir=${d.aoExcluir} onFechar=${fechar} />`;
     return null;
   };
   NF.ui.baixarImagensDasOfertas = baixarImagensDasOfertas;
