@@ -95,7 +95,7 @@ NF.normalizar = (() => {
     const preenchida = (r) => r.some((c, i) => c && i !== iCada);
     return (temCabecalho ? rows.slice(1) : rows).filter((r) => preenchida(r.c)).map(({ n, c: r }) => ({
       linha: n,
-      codigos: (r[iCod] || '').split(/[,;\s]+/).map((c) => c.replace(/\D/g, '')).filter(Boolean),
+      codigos: (r[iCod] || '').split(/[,;/\s]+/).map((c) => c.replace(/\D/g, '')).filter(Boolean),
       produto: r[iNome] || '', de: r[iDe] || '', por: r[iPor] || '',
       cada: iCada >= 0 ? /^(true|verdadeiro|sim|x|1|cada)$/i.test(r[iCada] || '') : null,
     }));
