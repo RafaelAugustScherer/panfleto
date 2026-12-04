@@ -7,19 +7,32 @@ NF.imagens = (() => {
   // Fotos da página do produto em natura.com.br (às vezes só existem lá). O servidor delas não libera CORS,
   // então o download passa por um intermediário na mesma pasta do editor (rota natura-imagem): o servidor.py
   // localmente, a Pages Function functions/natura/natura-imagem.js no Cloudflare.
-  const URL_SITE = (codigo, n) => `https://production.na01.natura.com/on/demandware.static/-/Sites-natura-br-storefront-catalog/default/NATBRA-${codigo}_${n}.jpg`;
+  const PASTAS_SITE = ['', 'Produtos/', 'Produtos/PRODUTO/'];
+  const URL_SITE = (codigo, n, pasta) => `https://production.na01.natura.com/on/demandware.static/-/Sites-natura-br-storefront-catalog/default/${pasta}NATBRA-${codigo}_${n}.jpg`;
   // Escolha da galeria: número = link interno (1, 2…); "s1", "s2"… = site da Natura.
   const ehSite = (g) => /^s\d+$/.test(String(g));
-  const urlGaleria = (codigo, g) => (ehSite(g) ? URL_SITE(codigo, String(g).slice(1)) : URL_NATURA(codigo, g));
+  const urlGaleria = (codigo, g, pastaSite) => (ehSite(g) ? URL_SITE(codigo, String(g).slice(1), pastaSite) : URL_NATURA(codigo, g));
 
   // ---------- Galeria ----------
-  const galerias = new Map(); // codigo -> Promise<{ interna, site }>
+  const galerias = new Map(); // codigo -> Promise<{ interna, site, pastaSite }>
   const existeRemoto = (url) => new Promise((res) => {
     const img = new Image();
     img.onload = () => res(img.naturalWidth > 1);
     img.onerror = () => res(false);
     img.src = url;
   });
+  const pastasSite = new Map();
+  function acharPastaSite(codigo) {
+    if (!pastasSite.has(codigo)) {
+      pastasSite.set(codigo, (async () => {
+        for (const pasta of PASTAS_SITE) {
+          if (await existeRemoto(URL_SITE(codigo, 1, pasta))) return pasta;
+        }
+        return null;
+      })());
+    }
+    return pastasSite.get(codigo);
+  }
   const contar = async (url) => {
     let n = 0;
     while (n < MAX_GALERIA && await existeRemoto(url(n + 1))) n++;
@@ -27,8 +40,8 @@ NF.imagens = (() => {
   };
   function contarGaleria(codigo) {
     if (!galerias.has(codigo)) {
-      galerias.set(codigo, Promise.all([contar((n) => URL_NATURA(codigo, n)), contar((n) => URL_SITE(codigo, n))])
-        .then(([interna, site]) => ({ interna, site })));
+      galerias.set(codigo, Promise.all([contar((n) => URL_NATURA(codigo, n)), acharPastaSite(codigo)])
+        .then(async ([interna, pastaSite]) => ({ interna, pastaSite, site: pastaSite === null ? 0 : await contar((n) => URL_SITE(codigo, n, pastaSite)) })));
     }
     return galerias.get(codigo);
   }
@@ -37,7 +50,9 @@ NF.imagens = (() => {
     let r;
     if (ehSite(g)) {
       if (location.protocol === 'file:') throw new Error('Fotos do site da Natura só baixam com o editor aberto pelo endereço publicado ou pelo servidor local.');
-      r = await fetch(`natura-imagem?u=${encodeURIComponent(urlGaleria(codigo, g))}`);
+      const pastaSite = await acharPastaSite(codigo);
+      if (pastaSite === null) throw new Error(`Imagem ${codigo}_${g} não encontrada no site da Natura`);
+      r = await fetch(`natura-imagem?u=${encodeURIComponent(urlGaleria(codigo, g, pastaSite))}`);
     } else r = await fetch(URL_NATURA(codigo, g), { mode: 'cors' });
     if (!r.ok) throw new Error(`Imagem ${codigo}_${g} não encontrada (${r.status})`);
     const blob = await r.blob();

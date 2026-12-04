@@ -265,7 +265,7 @@ NF.ui = NF.ui || {};
     return html`<div class="gallery">${ids.map((g) => {
       const nome = typeof g === 'number' ? `${codigo}_${g}` : `${codigo}_${g.slice(1)} (site da Natura)`;
       return html`<button key=${g} class=${escolhida === g ? 'on' : ''} title=${nome} onClick=${() => onEscolher(g)}>
-        <img src=${NF.imagens.urlGaleria(codigo, g)} alt=${`Imagem ${nome}`} loading="lazy" /></button>`;
+        <img src=${NF.imagens.urlGaleria(codigo, g, n.pastaSite)} alt=${`Imagem ${nome}`} loading="lazy" /></button>`;
     })}</div>`;
   }
   NF.ui.Galeria = Galeria;

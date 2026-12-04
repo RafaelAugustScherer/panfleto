@@ -101,10 +101,10 @@
       setBaixando(false);
     };
     const enviar = (file) => file && trocarImagemProduto(oferta.id, k, file);
-    const thumb = prod.imagem && prod.galeria ? NF.imagens.urlGaleria(prod.codigo, prod.galeria) : null;
+    const thumb = prod.imagem && prod.galeria ? `proj:${prod.imagem}` : null;
     return html`<div class=${`prod ${selecionado ? 'on' : ''}`}>
       <div class="prod-head">
-        <div class="thumb">${thumb ? html`<img src=${thumb} alt="" />` : html`<span class="hint">${prod.imagem ? 'arquivo' : '—'}</span>`}</div>
+        <div class="thumb">${thumb ? html`<${NF.ui.ImagemRef} refImg=${thumb} />` : html`<span class="hint">${prod.imagem ? 'arquivo' : '—'}</span>`}</div>
         <div class="grow"><div class="code">${prod.codigo || 'sem código'}</div>
           ${prod.semImagem ? html`<div class="hint" style="margin:0"><span class="warn-text">Sem imagem na Natura</span></div>` : !prod.imagem && html`<div class="hint" style="margin:0">Baixando…</div>`}</div>
         <button class="btn small danger" title="Remover produto da oferta" onClick=${() => E.alterar((p) => { p.ofertas.find((o) => o.id === oferta.id).produtos.splice(k, 1); })}>✕</button>
@@ -332,9 +332,9 @@
       ${!lista.length && html`<p class="hint">Nenhuma oferta ainda.</p>`}
       ${lista.map(({ o, w }) => {
         const p0 = o.produtos[0];
-        const th = p0 && p0.imagem && p0.galeria ? NF.imagens.urlGaleria(p0.codigo, p0.galeria) : null;
+        const th = p0 && p0.imagem && p0.galeria ? `proj:${p0.imagem}` : null;
         return html`<div class=${`offer ${w ? 'placed' : ''}`} ...${arrastavel({ tipo: 'oferta', id: o.id })} onClick=${() => w && ir(w)} title=${w ? 'Clique para ir até a célula; arraste para trocar de lugar' : 'Arraste para uma célula'}>
-          <div class="thumb">${th ? html`<img src=${th} alt="" loading="lazy" />` : null}</div>
+          <div class="thumb">${th ? html`<${NF.ui.ImagemRef} refImg=${th} />` : null}</div>
           <div><div class="t">${o.nome}</div><div class="p">${o.de ? `de R$ ${o.de} ` : ''}por R$ ${o.por}${o.sufixo ? ` ${o.sufixo}` : ''}</div>
             ${!w && html`<div class="where">Fora do panfleto</div>`}</div></div>`;
       })}</div>`;
