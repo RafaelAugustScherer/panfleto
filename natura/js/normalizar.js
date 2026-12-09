@@ -30,6 +30,11 @@ NF.normalizar = (() => {
     const chave = semAcento(up);
     if (ABREVIACOES[up]) return ABREVIACOES[up];
     if (i > 0 && MINUSCULAS.has(w.toLowerCase())) return w.toLowerCase();
+    if (w.includes('/')) {
+      const partes = w.split('/');
+      return partes.map((p, j) => (j < partes.length - 1 && (i > 0 || j > 0) && MINUSCULAS.has(`${p.toLowerCase()}/`)
+        ? p.toLowerCase() : tituloPalavra(p, j === 0 ? i : 1))).join('/');
+    }
     // Já acentuada na planilha (ex.: ROMÃ): respeita a acentuação existente.
     if (up !== chave) return up.charAt(0) + up.slice(1).toLowerCase();
     if (ACENTOS[chave]) return ACENTOS[chave];
@@ -53,7 +58,7 @@ NF.normalizar = (() => {
       return ' ';
     });
 
-    s = s.replace(/\s*\/\s*/g, ', ').replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
+    s = s.replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
     s = s.split(' ').map((w, i) => tituloPalavra(w, i)).join(' ');
     s = s.replace(/,\s*,/g, ',').replace(/\s+,/g, ',');
     return { nome: s, complemento: qtds.join(' ') };
